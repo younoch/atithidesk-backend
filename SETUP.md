@@ -1,118 +1,76 @@
-# SETUP.md — From `git clone` to a Running Backend
+# Local setup
 
-How to get this project running on a fresh machine (Fedora, native services, no Docker). Skip steps you have already done.
+This guide covers the code that exists now; hotel operations are not implemented. Do not copy real credentials into documentation or source control.
 
-This guide describes the target flow. Steps that need unfinished work carry a task number from `progress.md`; until that task lands, use "Fallback bootstrap" (step 7).
+## Prerequisites
 
-## 1. Clone
+- Node.js 24 and pnpm (the package manager version is pinned in `package.json`)
+- PostgreSQL
+- Redis and SMTP are needed only when email workflows are enabled
 
-```bash
-git clone <repo-url> hatchery-backend
-cd hatchery-backend
-```
+## Configure and initialize
 
-## 2. Install dependencies
+1. Install dependencies:
 
-```bash
-pnpm install
-```
+   ```sh
+   pnpm install
+   ```
 
-## 3. Native services (first time on this machine)
+2. Create the repository-root `.env` from `.env.example`, then replace all placeholders with local values. Both the app and Prisma CLI load `.env` only; do not rely on `.env.local`, `.env.development`, or other dotenv variants. Keep real `.env` files private.
 
-```bash
-# PostgreSQL
-sudo dnf install postgresql postgresql-server
-sudo postgresql-setup --initdb
-sudo systemctl enable --now postgresql
+3. Set `DATABASE_URL` to your PostgreSQL database and `JWT_SECRET` to a randomly generated value of at least 32 characters. `TOKEN_EXPIRATION` must include a unit (for example `15m` or `1h`) if set. The seed requires `SEED_SUPER_ADMIN_USERNAME`, `SEED_SUPER_ADMIN_EMAIL`, and `SEED_SUPER_ADMIN_PASSWORD`; use a unique local account and strong password.
 
-# Redis
-sudo dnf install redis
-sudo systemctl enable --now redis
+4. Generate the Prisma client and apply migrations to your development database:
 
-# Mailpit (local SMTP catcher; only needed when EMAIL_ENABLED=true)
-# See https://github.com/axllent/mailpit for the install method for your architecture.
-```
+   ```sh
+   pnpm prisma generate
+   pnpm prisma migrate dev
+   ```
 
-Verify:
+   The partial unique index `User_isSuperAdmin_unique_true` is handwritten SQL at the end of `prisma/migrations/20261230202048_init/migration.sql`; it is not represented in `schema.prisma`. Preserve it in future migration reviews.
 
-```bash
-sudo systemctl status postgresql
-sudo systemctl status redis
-```
+5. Seed the global role templates and, if one does not already exist, the super-admin account:
 
-Mailpit is started by hand when needed (`mailpit`); running it as a service is a parking-lot item.
+   ```sh
+   pnpm prisma db seed
+   ```
 
-## 4. Create the database
+   The seed requires the three `SEED_SUPER_ADMIN_*` values. It upserts `admin`, `manager`, and `staff` templates, but does not replace an existing super admin.
 
-```bash
-psql -U postgres -c "CREATE DATABASE hatchery_db;"
-```
+6. Start the API:
 
-## 5. Configure environment variables
+   ```sh
+   pnpm run start:dev
+   ```
 
-```bash
-cp .env.example .env
-```
+   In development, Swagger is available at `/api` and its JSON at `/api-json`. The application defaults to port `3000` if `PORT` is unset.
 
-Edit `.env`. At minimum:
+## Useful commands
 
-* `DATABASE_URL` — the database from step 4, with your real Postgres user and password
-* `JWT_SECRET` — a real secret:
-  ```bash
-  openssl rand -base64 32
-  ```
-* `TOKEN_EXPIRATION` — with a unit (`1h`). A bare number is read as milliseconds.
-* `SEED_SUPER_ADMIN_USERNAME`, `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD` — your platform account (used by the seed, T9)
-
-Every variable and its default is in the table in `README.md`.
-
-## 6. Run migrations
-
-```bash
-pnpm prisma migrate dev
-```
-
-Applies all migrations and generates the Prisma Client.
-
-## 7. Seed roles and the super admin
-
-Seed script (T9):
-
-```bash
-pnpm prisma db seed
-```
-
-It creates the global roles `admin`, `manager`, `staff` with their default permissions (`AGENTS.md` → RBAC) and the super admin from the `SEED_SUPER_ADMIN_*` variables.
-
-## 8. Run the app
-
-```bash
+```sh
+pnpm run build
 pnpm run start:dev
+pnpm run start:prod
+pnpm run lint
+pnpm run format
+pnpm run test
+pnpm run test:watch
+pnpm run test:cov
+pnpm run test:e2e
+pnpm swagger:export
+pnpm swagger:check
+pnpm prisma generate
+pnpm prisma migrate dev
+pnpm prisma migrate dev --name <migration-name> --create-only
+pnpm prisma migrate deploy
+pnpm prisma db seed
+pnpm prisma studio
 ```
 
-Check the startup log: every controller mapped, no `UnknownDependenciesException`.
+Use `prisma migrate dev` only with a development database. Use `prisma migrate deploy` to apply committed migrations in a deployment. Review generated migration SQL before applying it, especially when a change may be a rename or affect the handwritten partial index.
 
-* API: http://localhost:4000
-* Swagger: http://localhost:4000/api
-* Queue dashboard: http://localhost:4000/queues
-* Health: http://localhost:4000/health
+## API smoke check
 
-## 9. Smoke test (through Swagger)
+Start the app, open `/api`, and use `POST /auth/login` with the seeded super-admin account. The response body contains the access token and sets the refresh cookie. Use the bearer token with `GET /users/me`. `GET /health` checks application dependencies; `GET /live` is the liveness endpoint.
 
-1. `POST /auth/login` as the super admin: the body has `access_token`, and the response sets an httpOnly `refresh_token` cookie (Path `/auth/refresh`).
-2. `GET /users/me`: `isSuperAdmin: true`, full `permissions` (T8; today `/user/me`).
-3. `POST /organizations` with an admin account (T10): the organization and its admin are created.
-4. Log in as that admin: only `GET /users/me`, `PATCH /users/me/password` and logout work until the password is changed (`must_change_password`, T11).
-5. As the admin: `POST /users` (a `staff` user), `POST /tanks` (T11, T14).
-6. As staff: `GET /tanks`; `POST /readings/sync` with one reading → `created`; send the same `id` again → `duplicate` (T15).
-7. `POST /auth/refresh`: the token rotates.
-8. `GET /health`: DB and memory checks pass.
-
-If everything passes, the environment is ready for development.
-
-## Reference
-
-* Commands: `project-commands.md`
-* Rules, RBAC, conventions, footguns: `AGENTS.md`
-* Tasks and API contract: `progress.md`
-* Schema: `database.md`
+See `progress.md` for current endpoint behavior and `database.md` for database-specific notes.
