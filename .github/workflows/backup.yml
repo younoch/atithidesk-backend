@@ -1,0 +1,69 @@
+name: Nightly encrypted database backup
+
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-encrypted-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 18 client
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | gpg --dearmor \
+            | sudo tee /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client-18
+
+      - name: Install age v1.4.0
+        run: |
+          set -euo pipefail
+          # The apt age is too old for post-quantum recipients (age1pq1...);
+          # pin the official GitHub release and verify its SHA-256.
+          curl -fsSL -o age.tar.gz \
+            https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age.tar.gz" \
+            | sha256sum -c -
+          tar -xzf age.tar.gz
+          sudo install -m 0755 age/age age/age-keygen /usr/local/bin/
+          age --version
+
+      - name: Dump, validate, and encrypt
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$BACKUP_DATABASE_URL"
+          test -n "$AGE_PUBLIC_KEY"
+          trap 'rm -f -- dump.pgdump' EXIT
+          pg_dump --format=custom --no-owner --no-privileges -f dump.pgdump "$BACKUP_DATABASE_URL"
+          pg_restore --list dump.pgdump > /dev/null
+          test "$(stat -c '%s' dump.pgdump)" -ge 1024
+          backup_file="backup-$(date -u +%Y%m%d).pgdump.age"
+          age -r "$AGE_PUBLIC_KEY" -o "$backup_file" dump.pgdump
+          test -s "$backup_file"
+          rm -f -- dump.pgdump
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: database-backup-${{ github.run_id }}
+          path: backup-*.pgdump.age
+          if-no-files-found: error
+          retention-days: 30
