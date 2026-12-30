@@ -23,10 +23,6 @@ export const PERMISSION_MAP = {
     delete: 'platform',
   },
   'organization-role': { write: 'org' },
-  tank: { create: 'org', write: 'org' },
-  reading: { create: 'org', 'read-all': 'org' },
-  batch: { read: 'org', write: 'org', sale: 'org' },
-  'batch-event': { create: 'org' },
 } as const satisfies Record<string, Record<string, Scope>>;
 
 type PermissionMap = typeof PERMISSION_MAP;
@@ -71,16 +67,4 @@ export const ORG_PERMISSION_DESCRIPTIONS: Record<OrgPermission, string> = {
     "Set a temporary password for a user and end the user's sessions (POST /users/{id}/reset-password)",
   'organization-role:write':
     'Change what a role may do in the organization (PATCH /organization-roles/{id})',
-  'tank:create': 'Create a tank (POST /tanks)',
-  'tank:write': 'Rename, activate or deactivate a tank (PATCH /tanks/{id})',
-  'reading:create': 'Record and sync water readings (POST /readings/sync)',
-  'reading:read-all':
-    'See every live reading of the organization (GET /readings/organization, /organization/latest and GET /readings/{id} for other users)',
-  'batch:read':
-    'See production batches, their events and their readings (GET /batches...)',
-  'batch:write':
-    'Create, edit, close and reopen batches and manage their tank assignments (POST/PATCH /batches...)',
-  'batch:sale': 'Record and change own batch sale events',
-  'batch-event:create':
-    'Add note, stage_change and count_update batch events and change own ones',
 };

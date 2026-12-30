@@ -1,7 +1,7 @@
 {
-  "name": "nestjs-boilerplate",
+  "name": "atithidesk-backend",
   "version": "0.1.0",
-  "description": "Reusable NestJS backend boilerplate — auth, RBAC, password recovery, background jobs (BullMQ), and email verification, built for reuse across future projects.",
+  "description": "Hotel management system backend — auth, RBAC, password recovery, background jobs (BullMQ), and email verification.",
   "author": "",
   "private": true,
   "license": "UNLICENSED",

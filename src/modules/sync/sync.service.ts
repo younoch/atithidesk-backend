@@ -25,11 +25,8 @@ export class SyncService {
       null;
     return {
       organization: at('organization'),
-      tanks: at('tanks'),
       organizationRoles: at('organizationRoles'),
-      readings: at('readings'),
       users: at('users'),
-      batches: at('batches'),
     };
   }
 }

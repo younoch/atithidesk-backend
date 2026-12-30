@@ -29,11 +29,11 @@ import {
 import { IsPhone, toTrimmed } from '@/common/decorators/is-phone.decorator';
 
 export class OrganizationAdminDto {
-  @ApiProperty({ example: 'cox-admin', ...USERNAME_SCHEMA })
+  @ApiProperty({ example: 'hotel-admin', ...USERNAME_SCHEMA })
   @IsUsername()
   username: string;
 
-  @ApiPropertyOptional({ example: 'admin@hatchery.example', ...EMAIL_SCHEMA })
+  @ApiPropertyOptional({ example: 'admin@example.com', ...EMAIL_SCHEMA })
   @IsOptional()
   @Transform(toLowerTrimmed)
   @IsEmail()
@@ -75,7 +75,7 @@ export class OrganizationAdminDto {
 }
 
 export class CreateOrganizationDto {
-  @ApiProperty({ example: 'Cox Hatchery', maxLength: ORGANIZATION_NAME_MAX })
+  @ApiProperty({ example: 'Acme Hotel', maxLength: ORGANIZATION_NAME_MAX })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )

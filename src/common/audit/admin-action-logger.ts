@@ -10,18 +10,7 @@ export type AdminAction =
   | 'user.reset_password'
   | 'user.delete'
   | 'user.password_change'
-  | 'organization_role.update'
-  | 'tank.create'
-  | 'tank.update'
-  | 'batch.create'
-  | 'batch.update'
-  | 'batch.close'
-  | 'batch.reopen'
-  | 'batch.assignment_add'
-  | 'batch.assignment_update'
-  | 'batch.assignment_delete'
-  | 'batch.transfer'
-  | 'batch.event_delete';
+  | 'organization_role.update';
 
 export interface AdminActionEntry {
   action: AdminAction;

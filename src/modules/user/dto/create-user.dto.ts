@@ -28,7 +28,7 @@ export class CreateUserDto {
   @IsUsername()
   username: string;
 
-  @ApiPropertyOptional({ example: 'rahim@hatchery.example', ...EMAIL_SCHEMA })
+  @ApiPropertyOptional({ example: 'rahim@example.com', ...EMAIL_SCHEMA })
   @IsOptional()
   @Transform(toLowerTrimmed)
   @IsEmail()

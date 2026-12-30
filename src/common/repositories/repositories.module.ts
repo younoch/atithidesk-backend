@@ -4,10 +4,6 @@ import { UserRepository } from './user.repository';
 import { PasswordResetTokenRepository } from './password-reset-token.repository';
 import { RefreshTokenRepository } from './refresh-token.repository';
 import { OrganizationRoleRepository } from './organization-role.repository';
-import { TankRepository } from './tank.repository';
-import { ReadingRepository } from './reading.repository';
-import { BatchRepository } from './batch.repository';
-import { BatchEventRepository } from './batch-event.repository';
 import { SyncMarkerRepository } from './sync-marker.repository';
 
 @Module({
@@ -17,10 +13,6 @@ import { SyncMarkerRepository } from './sync-marker.repository';
     PasswordResetTokenRepository,
     RefreshTokenRepository,
     OrganizationRoleRepository,
-    TankRepository,
-    ReadingRepository,
-    BatchRepository,
-    BatchEventRepository,
     SyncMarkerRepository,
   ],
   exports: [
@@ -28,10 +20,6 @@ import { SyncMarkerRepository } from './sync-marker.repository';
     PasswordResetTokenRepository,
     RefreshTokenRepository,
     OrganizationRoleRepository,
-    TankRepository,
-    ReadingRepository,
-    BatchRepository,
-    BatchEventRepository,
     SyncMarkerRepository,
   ],
 })

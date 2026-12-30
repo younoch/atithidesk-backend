@@ -1,15 +1,13 @@
-name: Nightly encrypted database backup
+name: Encrypted database backup
 
 on:
-  schedule:
-    - cron: '0 20 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nightly-encrypted-database-backup
+  group: encrypted-database-backup
   cancel-in-progress: false
 
 jobs:

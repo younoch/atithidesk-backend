@@ -12,7 +12,7 @@ const envSchema = z
       .pipe(z.number().int().positive()),
 
     // Secret / critical values — কোনো fallback নেই, মিসিং হলে crash করবে
-    JWT_SECRET: z.string().min(1, 'JWT_SECRET is required and cannot be empty'),
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
 
     DATABASE_URL: z
       .string()
@@ -95,17 +95,6 @@ const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
-
-    READING_FUTURE_TOLERANCE_MS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(600000),
-    READING_EDIT_WINDOW_HOURS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(24),
   })
   .superRefine((env, context) => {
     const secure =

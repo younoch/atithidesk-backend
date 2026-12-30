@@ -9,26 +9,6 @@ export class OrganizationListItemDto {
 
   @ApiProperty({ description: 'All users of the organization, active or not' })
   userCount: number;
-
-  @ApiProperty({ description: 'Tanks of the organization (tanks are never deleted)' })
-  tankCount: number;
-
-  @ApiProperty()
-  batchCount: number;
-
-  @ApiProperty({ description: "Batches with status 'active'" })
-  activeBatchCount: number;
-
-  @ApiProperty({ description: 'Live (not soft-deleted) readings of the organization' })
-  readingCount: number;
-
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    nullable: true,
-    description: "recordedAt of the organization's latest live reading",
-  })
-  lastReadingAt: string | null;
 }
 
 export class OrganizationCreatedAdminDto {

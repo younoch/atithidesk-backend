@@ -1,3 +1,0 @@
--- AlterTable
-ALTER TABLE "RefreshToken" ADD COLUMN "deviceName" TEXT,
-ADD COLUMN "sessionStartedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

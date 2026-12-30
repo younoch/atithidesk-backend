@@ -19,7 +19,7 @@ export class EmailService implements OnModuleInit {
 
   async sendMail(to: string, subject: string, text: string): Promise<void> {
     await this.transporter.sendMail({
-      from: 'no-reply@nestjs-boilerplate.local',
+      from: 'no-reply@atithidesk.local',
       to,
       subject,
       text,

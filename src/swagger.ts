@@ -6,8 +6,8 @@ import { ORG_PERMISSION_ENUM_NAME } from '@/common/swagger/constraints';
 // One definition for the running server (/api, /api-json) and `pnpm swagger:export`.
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('Hatchery API')
-    .setDescription('Water-quality backend for hatcheries')
+    .setTitle('Atithidesk API')
+    .setDescription('Hotel management system backend')
     .setVersion('1.0')
     .addBearerAuth(
       {

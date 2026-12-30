@@ -2,13 +2,13 @@
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
 
-<p align="center">NestJS backend for a hatchery water-quality system: organizations, users and roles, tanks, and offline-synced water readings.</p>
+<p align="center">NestJS backend for a management system: organizations, users and roles with RBAC, auth, and offline sync capabilities.</p>
 
 ## Description
 
-The backend for an offline-first system used by shrimp-hatchery owners and field staff in Cox's Bazar. Hatcheries are separate organizations; staff record water readings (pH, temperature, salinity, oxygen) on phones, often without internet, and the app syncs them later. The frontend lives in a separate repository (`hatchery-frontend`).
+A backend system for multi-tenant organizations with role-based access control, authentication, password recovery, and background job processing. The project provides a solid foundation for building management applications with user management, organization isolation, and email verification capabilities.
 
-The project began as a reusable NestJS boilerplate and is now its own product. Modules use explicit imports (no `@Global()`), type-safe env validation, and a repository-pattern data layer.
+The project uses explicit module imports (no `@Global()`), type-safe env validation, and a repository-pattern data layer.
 
 ## Documentation
 
@@ -52,9 +52,7 @@ PostgreSQL, Redis and Mailpit run as native local services on Fedora; no Docker 
 
 ## Features
 
-Implemented: login with JWT and a rotating httpOnly refresh-token cookie, password change, password recovery by email, email verification through BullMQ, RBAC with a DB-only super admin, paginated user list, health checks, structured logging, queue dashboard at `/queues`.
-
-Planned (see `progress.md`): organizations and per-organization role permissions, username login, admin-managed users, tanks, `POST /readings/sync`, machine-readable error codes, session hardening.
+Implemented: login with JWT and a rotating httpOnly refresh-token cookie, password change, password recovery by email, email verification through BullMQ, RBAC with a DB-only super admin, organizations with per-organization role permissions, username login, admin-managed users, paginated user list, health checks, structured logging, queue dashboard at `/queues`, machine-readable error codes, session hardening.
 
 ## Project setup
 
@@ -85,7 +83,7 @@ Every variable the code reads is validated at startup in `src/config/env.validat
 | `NODE_ENV` | — | `development` | `development`, `production` or `test` |
 | `PORT` | — | `3000` | The dev `.env` sets `4000` |
 | `DATABASE_URL` | yes | — | Postgres connection string |
-| `JWT_SECRET` | yes | — | No fallback; fails fast if missing |
+| `JWT_SECRET` | yes | — | Must be at least 32 characters |
 | `TOKEN_EXPIRATION` | — | `1h` | Access-token lifetime. Must be a number with a unit (`15m`, `1h`, `7d`); a bare number such as `3600` is rejected at startup, because `jsonwebtoken` would read it as milliseconds. Set it explicitly in production |
 | `REFRESH_TOKEN_TTL_MS` | — | `1209600000` | Refresh token lifetime and cookie max-age (14 days), counted from each rotation |
 | `REFRESH_GRACE_MS` | — | `30000` | A just-rotated refresh token is accepted again for this long (lost response, two tabs) |
@@ -103,8 +101,6 @@ Every variable the code reads is validated at startup in `src/config/env.validat
 | `SMTP_USER` / `SMTP_PASS` | — | — | Optional. Needed for a real provider |
 | `SMTP_SECURE` | — | `false` | `true` for implicit TLS (usually port 465) |
 | `PASSWORD_RESET_EXPIRATION` | — | `15` | Minutes; only used when email is enabled |
-| `READING_FUTURE_TOLERANCE_MS` | — | `600000` | Used by `POST /readings/sync`: how far in the future `recordedAt` may be |
-| `READING_EDIT_WINDOW_HOURS` | — | `24` | How long the author may correct or delete a reading (`PATCH`/`DELETE /readings/:id`), counted from `syncedAt` |
 | `LOG_LEVEL` | — | `info` | `fatal`, `error`, `warn`, `info`, `debug` or `trace` |
 | `SEED_SUPER_ADMIN_USERNAME` / `_EMAIL` / `_PASSWORD` | yes for `pnpm prisma db seed` | — | Read only by `prisma/seed.ts` (not by the app). Username: 3–30 chars `a-z 0-9 . _ -`; password at least 8 chars with a letter and a number (the seed's own rule; the API accepts 6 to 72 characters for new passwords) |
 
