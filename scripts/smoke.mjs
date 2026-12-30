@@ -1,5 +1,5 @@
 // Smoke test for a deployed API: logs in as the super admin, creates a
-// "ZZ smoke test" organization (with its admin, one tank and one reading)
+// "ZZ smoke test" organization (with its admin)
 // in whatever API is set — only point it at an environment where that is
 // acceptable. It never takes the password as an argument and never prints it.
 // Every login is tagged deviceName "smoke test" and the sessions it creates
@@ -148,21 +148,9 @@ try {
     newPassword: FINAL,
   });
   accessTokens.push(ad.access_token);
-  const tank = await call('POST', '/tanks', ad.access_token, { name: 'Tank A' });
-  const sync = await call('POST', '/readings/sync', ad.access_token, {
-    items: [{
-      id: crypto.randomUUID(),
-      tankId: tank.id,
-      recordedAt: new Date(Date.now() - 3600_000).toISOString(),
-      ph: 7.5, temperatureC: 29, salinityPpt: 30, oxygenMgL: 5,
-    }],
-  });
-  console.log('sync totals:', JSON.stringify(sync.totals));
-  const readings = await call('GET', '/readings', ad.access_token);
-  console.log('readings:', readings.items.length);
   const state = await call('GET', '/sync/state', ad.access_token);
   console.log('state keys:', JSON.stringify(Object.keys(state)));
-  const noToken = await fetch(API + '/tanks');
+  const noToken = await fetch(API + '/users');
   console.log('no token status:', noToken.status);
 } finally {
   for (const token of accessTokens) {

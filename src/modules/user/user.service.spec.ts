@@ -18,7 +18,7 @@ describe('UserService', () => {
 
   beforeEach(async () => {
     deleteUser = jest.fn();
-    getPermissions = jest.fn().mockResolvedValue(['reading:create']);
+    getPermissions = jest.fn().mockResolvedValue(['user:read']);
     findByIdWithRole = jest.fn().mockResolvedValue({
       id: 'user-id',
       username: 'worker',

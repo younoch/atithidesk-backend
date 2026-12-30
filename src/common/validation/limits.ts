@@ -25,6 +25,5 @@ export const PHONE_INPUT_MAX = 32;
 export const PHONE_INPUT_REGEX =
   /^(?:\+?[ -]{0,2}[1-9](?:[ -]?\d){6,14}|01[ -]{0,2}[3-9](?:[ -]?\d){8})$/;
 export const ORGANIZATION_NAME_MAX = 100;
-export const TANK_NAME_MAX = 50;
 export const ROLE_NAME_MIN = 2;
 export const PAGE_SIZE_MAX = 100;

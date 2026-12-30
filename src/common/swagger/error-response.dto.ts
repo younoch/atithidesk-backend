@@ -34,7 +34,7 @@ export class ErrorResponseDto {
   })
   code: string;
 
-  @ApiProperty({ example: '/tanks' })
+  @ApiProperty({ example: '/users/me' })
   path: string;
 
   @ApiProperty({ example: 'Validation failed' })

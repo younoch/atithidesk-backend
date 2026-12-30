@@ -84,7 +84,7 @@ export class MeResponseDto {
   @ApiProperty({ type: () => MeOrganizationDto, nullable: true })
   organization: MeOrganizationDto | null;
 
-  @ApiProperty({ type: [String], example: ['reading:create'] })
+  @ApiProperty({ type: [String], example: ['user:read'] })
   permissions: string[];
 
   @ApiProperty()
