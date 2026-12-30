@@ -9,6 +9,9 @@ NestJS and Prisma backend for AtithiDesk. Current code implements authentication
 - Make surgical changes. Do not rewrite an existing file unless asked; show exact line-level changes so the owner can review them.
 - Update the owning documentation before code that depends on a contract or decision. Keep each fact in one source of truth: API shapes in `openapi.json`, behavior and decisions in `progress.md`, database-only notes in `database.md`, setup and environment guidance in `SETUP.md` and `README.md`.
 - Verify edits on disk. Suggest one Conventional Commit message for a logical change; do not commit unless asked.
+- Never run database commands (`prisma migrate`, `db push`, `db seed`); the owner runs them.
+- Never run `pnpm lint` (it uses `--fix`); run `pnpm exec eslint <changed files>`.
+- Never `git add .` or `git add -A`; do not push.
 
 ## Tenant isolation
 
